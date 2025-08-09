@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> RDP </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        .control-panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+        }
+        
+        .control-panel h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        .button-group {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(149, 165, 166, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+        
+        button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .elevator-display {
+            background: #2c3e50;
+            color: white;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .elevator-visual {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+            border: 2px solid #34495e;
+            border-radius: 10px;
+            background: linear-gradient(to bottom, #34495e 0%, #2c3e50 100%);
+            overflow-y: auto;
+        }
+        
+        .floor {
+            height: 35px;
+            border-bottom: 1px solid #95a5a6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .floor:last-child {
+            border-bottom: none;
+        }
+        
+        .elevator-car {
+            position: absolute;
+            right: 10px;
+            width: 35px;
+            height: 30px;
+            background: linear-gradient(135deg, #f1c40f, #f39c12);
+            border-radius: 5px;
+            transition: all 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: #2c3e50;
+            font-weight: bold;
+            z-index: 10;
+        }
+        
+        .elevator-car.moving {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .status-info {
+            background: white;
+            color: #2c3e50;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .status-item {
+            background: #ecf0f1;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: left;
+        }
+        
+        .status-item strong {
+            color: #3498db;
+        }
+        
+        .call-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .floor-button {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+            padding: 8px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.info {
+            background: #3498db;
+        }
+        
+        .notification.error {
+            background: #e74c3c;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .call-buttons {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏢 Ascenseur Intelligent </h1>
+            <p>Simulation d'un réseau de Petri pour système d'ascenseur </p>
+        </div>
+        
+        <div class="main-content">
+            <div class="control-panel">
+                <h2>🎮 Contrôles</h2>
+                
+                <div class="button-group">
+                    <h3>Mouvements</h3>
+                    <button class="btn-primary" onclick="fireTransition('T1')" id="btn-up">
+                        ⬆️ Monter
+                    </button>
+                    <button class="btn-primary" onclick="fireTransition('T2')" id="btn-down">
+                        ⬇️ Descendre
+                    </button>
+                    <button class="btn-success" onclick="fireTransition('T3')" id="btn-arrive">
+                        ✅ Arriver
+                    </button>
+                </div>
+                
+                <div class="button-group">
+                    <h3>Appels d'étage</h3>
+                    <div class="call-buttons" id="call-buttons">
+                        <!-- Boutons générés dynamiquement -->
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <h3>Portes</h3>
+                    <button class="btn-secondary" onclick="fireTransition('T5')" id="btn-open">
+                        🚪 Ouvrir portes
+                    </button>
+                    <button class="btn-secondary" onclick="fireTransition('T6')" id="btn-close">
+                        🔒 Fermer portes
+                    </button>
+                </div>
+                
+                <div class="button-group">
+                    <h3>Système</h3>
+                    <button class="btn-success" onclick="autoProcessCalls()" id="btn-auto">
+                        🤖 Traitement Auto
+                    </button>
+                    <button class="btn-danger" onclick="resetSystem()">
+                        🔄 Réinitialiser
+                    </button>
+                </div>
+            </div>
+            
+            <div class="elevator-display">
+                <h2>🏢 Visualisation</h2>
+                
+                <div class="elevator-visual" id="elevator-visual">
+                    <!-- Étages générés dynamiquement -->
+                    <div class="elevator-car" id="elevator-car">
+                        🏃‍♂️
+                    </div>
+                </div>
+                
+                <div class="status-info">
+                    <h3>📊 État du système</h3>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <strong>Étage actuel:</strong>
+                            <span id="current-floor">RDC</span>
+                        </div>
+                        <div class="status-item">
+                            <strong>État:</strong>
+                            <span id="elevator-state">RDC</span>
+                        </div>
+                        <div class="status-item">
+                            <strong>Portes:</strong>
+                            <span id="doors-status">Fermées</span>
+                        </div>
+                        <div class="status-item">
+                            <strong>File d'attente:</strong>
+                            <span id="call-queue">Vide</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+    
+    <script>
+        // Variables globales
+        let currentState = null;
+        const MAX_FLOORS = 10;
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeUI();
+            refreshState();
+            setInterval(refreshState, 2000); // Mise à jour automatique
+        });
+        
+        // Initialise l'interface utilisateur
+        function initializeUI() {
+            createFloorButtons();
+            createElevatorVisual();
+        }
+        
+        // Crée les boutons d'appel d'étage
+        function createFloorButtons() {
+            const container = document.getElementById('call-buttons');
+            container.innerHTML = '';
+            
+            for (let i = 0; i <= MAX_FLOORS; i++) {
+                const button = document.createElement('button');
+                button.className = 'btn-warning floor-button';
+                button.onclick = () => callElevator(i);
+                button.textContent = i === 0 ? 'RDC' : `${i}${i === 1 ? 'er' : 'e'}`;
+                container.appendChild(button);
+            }
+        }
+        
+        // Crée la visualisation de l'ascenseur
+        function createElevatorVisual() {
+            const container = document.getElementById('elevator-visual');
+            const elevatorCar = container.querySelector('.elevator-car');
+            container.innerHTML = '';
+            
+            // Crée les étages de haut en bas
+            for (let i = MAX_FLOORS; i >= 0; i--) {
+                const floor = document.createElement('div');
+                floor.className = 'floor';
+                floor.innerHTML = `
+                    <span>${i === 0 ? 'RDC' : `${i}${i === 1 ? 'er' : 'e'} étage`}</span>
+                    <span id="floor-${i}-indicator">○</span>
+                `;
+                container.appendChild(floor);
+            }
+            
+            // Remet l'ascenseur
+            container.appendChild(elevatorCar);
+        }
+        
+        // Actualise l'état du système
+        function refreshState() {
+            fetch('/state')
+                .then(res => {
+                    if (!res.ok) throw new Error('Erreur réseau');
+                    return res.json();
+                })
+                .then(data => {
+                    currentState = data;
+                    updateUI(data);
+                })
+                .catch(err => {
+                    console.error('Erreur:', err);
+                    showNotification('Erreur de connexion', 'error');
+                });
+        }
+        
+        // Met à jour l'interface utilisateur
+        function updateUI(state) {
+            // Met à jour la position de l'ascenseur
+            const elevatorCar = document.getElementById('elevator-car');
+            const currentFloor = state.current_floor;
+            
+            // Calcule la position de l'ascenseur (de bas en haut)
+            const floorHeight = 35; // hauteur de chaque étage en pixels
+            const bottomPosition = 5 + (currentFloor * floorHeight);
+            elevatorCar.style.bottom = `${bottomPosition}px`;
+            
+            if (state.is_moving) {
+                elevatorCar.classList.add('moving');
+                elevatorCar.textContent = state.elevator_state.includes('Montée') ? '⬆️' : '⬇️';
+            } else {
+                elevatorCar.classList.remove('moving');
+                elevatorCar.textContent = state.doors_open ? '🚪' : '🏃‍♂️';
+            }
+            
+            // Met à jour les indicateurs d'étage
+            for (let i = 0; i <= MAX_FLOORS; i++) {
+                const indicator = document.getElementById(`floor-${i}-indicator`);
+                if (indicator) {
+                    indicator.textContent = (i === currentFloor && !state.is_moving) ? '●' : '○';
+                    indicator.style.color = (i === currentFloor && !state.is_moving) ? '#f1c40f' : '#95a5a6';
+                }
+            }
+            
+            // Met à jour les informations de statut
+            document.getElementById('current-floor').textContent = 
+                currentFloor === 0 ? 'RDC' : `${currentFloor}${currentFloor === 1 ? 'er' : 'e'} étage`;
+            document.getElementById('elevator-state').textContent = state.elevator_state;
+            document.getElementById('doors-status').textContent = state.doors_open ? 'Ouvertes' : 'Fermées';
+            document.getElementById('call-queue').textContent = 
+                state.call_queue.length > 0 ? state.call_queue.map(f => f === 0 ? 'RDC' : `${f}${f === 1 ? 'er' : 'e'}`).join(', ') : 'Vide';
+            
+            // Met à jour l'état des boutons
+            updateButtonStates(state);
+        }
+        
+        // Met à jour l'état des boutons selon les transitions possibles
+        function updateButtonStates(state) {
+            const enabledTransitions = state.enabled_transitions || [];
+            
+            document.getElementById('btn-up').disabled = !enabledTransitions.includes('T1');
+            document.getElementById('btn-down').disabled = !enabledTransitions.includes('T2');
+            document.getElementById('btn-arrive').disabled = !enabledTransitions.includes('T3');
+            document.getElementById('btn-open').disabled = !enabledTransitions.includes('T5');
+            document.getElementById('btn-close').disabled = !enabledTransitions.includes('T6');
+        }
+        
+        // Déclenche une transition
+        function fireTransition(transition) {
+            const button = event.target;
+            button.disabled = true;
+            
+            fetch('/transition', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({transition: transition})
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Erreur réseau');
+                return res.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    currentState = data.state;
+                    updateUI(data.state);
+                } else {
+                    showNotification(data.message, 'error');
+                }
+            })
+            .catch(err => {
+                console.error('Erreur:', err);
+                showNotification('Erreur lors de l\'exécution', 'error');
+            })
+            .finally(() => {
+                setTimeout(() => {
+                    button.disabled = false;
+                    refreshState(); // Actualise l'état après un délai
+                }, 500);
+            });
+        }
+        
+        // Appelle l'ascenseur à un étage
+        function callElevator(floor) {
+            fetch('/call', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({floor: floor})
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Erreur réseau');
+                return res.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    currentState = data.state;
+                    updateUI(data.state);
+                } else {
+                    showNotification(data.message, 'error');
+                }
+            })
+            .catch(err => {
+                console.error('Erreur:', err);
+                showNotification('Erreur lors de l\'appel', 'error');
+            });
+        }
+        
+        // Traitement automatique des appels
+        function autoProcessCalls() {
+            const button = document.getElementById('btn-auto');
+            button.disabled = true;
+            
+            fetch('/auto_process', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Erreur réseau');
+                return res.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    currentState = data.state;
+                    updateUI(data.state);
+                } else {
+                    showNotification(data.message, 'error');
+                }
+            })
+            .catch(err => {
+                console.error('Erreur:', err);
+                showNotification('Erreur lors du traitement automatique', 'error');
+            })
+            .finally(() => {
+                setTimeout(() => {
+                    button.disabled = false;
+                    refreshState();
+                }, 1000);
+            });
+        }
+        
+        // Remet le système à zéro
+        function resetSystem() {
+            if (!confirm('Voulez-vous vraiment réinitialiser le système ?')) {
+                return;
+            }
+            
+            fetch('/reset', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Erreur réseau');
+                return res.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    currentState = data.state;
+                    updateUI(data.state);
+                } else {
+                    showNotification(data.message, 'error');
+                }
+            })
+            .catch(err => {
+                console.error('Erreur:', err);
+                showNotification('Erreur lors de la réinitialisation', 'error');
+            });
+        }
+        
+        // Affiche une notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Gestion des raccourcis clavier
+        document.addEventListener('keydown', function(e) {
+            if (!currentState) return;
+            
+            const enabledTransitions = currentState.enabled_transitions || [];
+            
+            switch(e.key) {
+                case 'ArrowUp':
+                case 'u':
+                    if (enabledTransitions.includes('T1')) {
+                        fireTransition('T1');
+                    }
+                    break;
+                case 'ArrowDown':
+                case 'd':
+                    if (enabledTransitions.includes('T2')) {
+                        fireTransition('T2');
+                    }
+                    break;
+                case 'Enter':
+                case ' ':
+                    if (enabledTransitions.includes('T3')) {
+                        fireTransition('T3');
+                    }
+                    break;
+                case '0':
+                case '1':
+                case '2':
+                case '3':
+                case '4':
+                case '5':
+                case '6':
+                case '7':
+                case '8':
+                case '9':
+                    const floor = parseInt(e.key);
+                    if (floor <= MAX_FLOORS) {
+                        callElevator(floor);
+                    }
+                    break;
+                case 'o':
+                    if (enabledTransitions.includes('T5')) {
+                        fireTransition('T5');
+                    }
+                    break;
+                case 'c':
+                    if (enabledTransitions.includes('T6')) {
+                        fireTransition('T6');
+                    }
+                    break;
+                case 'a':
+                    autoProcessCalls();
+                    break;
+                case 'r':
+                    resetSystem();
+                    break;
+            }
+        });
+        
+        // Affiche les raccourcis clavier au chargement
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                showNotification('💡 Raccourcis: ↑/↓ ou u/d (mouvement), 0-9 (appels), o/c (portes), a (auto), r (reset)', 'info');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
