@@ -3,700 +3,687 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> RDP </title>
+    <title>Système de Gestion d'Ascenseur</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Arial', sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             padding: 20px;
         }
-        
+
         .container {
             max-width: 1400px;
             margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-            overflow: hidden;
-        }
-        
-        .header {
-            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
-            color: white;
-            padding: 30px;
-            text-align: center;
-        }
-        
-        .header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-        }
-        
-        .header p {
-            opacity: 0.9;
-            font-size: 1.1rem;
-        }
-        
-        .main-content {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr 2fr 1fr;
             gap: 30px;
-            padding: 30px;
+            align-items: start;
         }
-        
-        .control-panel {
-            background: #f8f9fa;
-            border-radius: 10px;
+
+        .panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
             padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
-        
-        .control-panel h2 {
-            color: #2c3e50;
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+
+        h2 {
+            color: #555;
             margin-bottom: 20px;
-            border-bottom: 3px solid #3498db;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
             padding-bottom: 10px;
         }
-        
-        .button-group {
-            display: grid;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-        
-        button {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, #3498db, #2980b9);
-            color: white;
-        }
-        
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
-        }
-        
-        .btn-secondary {
-            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
-            color: white;
-        }
-        
-        .btn-secondary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(149, 165, 166, 0.4);
-        }
-        
-        .btn-success {
-            background: linear-gradient(135deg, #27ae60, #229954);
-            color: white;
-        }
-        
-        .btn-success:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
-        }
-        
-        .btn-warning {
-            background: linear-gradient(135deg, #f39c12, #e67e22);
-            color: white;
-        }
-        
-        .btn-warning:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.4);
-        }
-        
-        .btn-danger {
-            background: linear-gradient(135deg, #e74c3c, #c0392b);
-            color: white;
-        }
-        
-        .btn-danger:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
-        }
-        
-        button:disabled {
-            background: #bdc3c7;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-        
-        .elevator-display {
-            background: #2c3e50;
-            color: white;
-            border-radius: 10px;
-            padding: 25px;
-            text-align: center;
-        }
-        
-        .elevator-visual {
+
+        .elevator-shaft {
+            background: linear-gradient(to right, #ddd, #f0f0f0);
+            border-radius: 15px;
+            padding: 20px;
             position: relative;
-            height: 400px;
-            margin: 20px 0;
-            border: 2px solid #34495e;
-            border-radius: 10px;
-            background: linear-gradient(to bottom, #34495e 0%, #2c3e50 100%);
-            overflow-y: auto;
+            height: 600px;
+            overflow: hidden;
+            border: 3px solid #333;
         }
-        
+
         .floor {
-            height: 35px;
-            border-bottom: 1px solid #95a5a6;
+            height: 50px;
+            border-bottom: 2px solid #ccc;
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 0 15px;
+            position: relative;
+            background: rgba(255, 255, 255, 0.8);
+            margin-bottom: 5px;
+            border-radius: 8px;
+        }
+
+        .floor-number {
             font-weight: bold;
-            font-size: 0.9rem;
+            font-size: 1.2em;
+            color: #333;
         }
-        
-        .floor:last-child {
-            border-bottom: none;
-        }
-        
+
         .elevator-car {
             position: absolute;
-            right: 10px;
-            width: 35px;
-            height: 30px;
-            background: linear-gradient(135deg, #f1c40f, #f39c12);
-            border-radius: 5px;
-            transition: all 0.5s ease;
+            width: 80%;
+            height: 45px;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            border: 3px solid #333;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1rem;
-            color: #2c3e50;
+            color: white;
             font-weight: bold;
+            font-size: 1.1em;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.5s ease-in-out;
+            left: 10%;
             z-index: 10;
         }
-        
+
         .elevator-car.moving {
-            background: linear-gradient(135deg, #e74c3c, #c0392b);
             animation: pulse 1s infinite;
         }
-        
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
+
+        .elevator-car.doors-open {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            box-shadow: 0 0 20px rgba(46, 204, 113, 0.5);
         }
-        
-        .status-info {
-            background: white;
-            color: #2c3e50;
-            border-radius: 10px;
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .call-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .floor-controls {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .btn-up {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-up:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-down {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-down:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .btn-floor {
+            background: #9b59b6;
+            color: white;
+            margin: 5px;
+            font-size: 1.1em;
+            padding: 12px;
+            min-width: 50px;
+        }
+
+        .btn-floor:hover {
+            background: #8e44ad;
+            transform: translateY(-2px);
+        }
+
+        .btn.active {
+            background: #f39c12 !important;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.5; }
+        }
+
+        .status-display {
+            background: #2c3e50;
+            color: white;
             padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .floor-buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
             margin-top: 20px;
         }
-        
-        .status-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
+
+        .passenger-controls {
+            display: flex;
+            align-items: center;
             gap: 15px;
-            margin-top: 15px;
+            margin-top: 20px;
         }
-        
-        .status-item {
+
+        .passenger-count {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
             background: #ecf0f1;
-            padding: 10px;
-            border-radius: 5px;
-            text-align: left;
+            padding: 10px 20px;
+            border-radius: 25px;
+            min-width: 80px;
+            text-align: center;
         }
-        
-        .status-item strong {
-            color: #3498db;
-        }
-        
-        .call-buttons {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            max-height: 200px;
-            overflow-y: auto;
-        }
-        
-        .floor-button {
-            aspect-ratio: 1;
+
+        .btn-passenger {
+            background: #16a085;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.9rem;
+            font-size: 1.5em;
             font-weight: bold;
-            padding: 8px;
         }
-        
-        .notification {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: #27ae60;
+
+        .btn-passenger:hover {
+            background: #138d75;
+        }
+
+        .petri-net {
+            background: #34495e;
             color: white;
-            padding: 15px 25px;
-            border-radius: 8px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-            transform: translateX(400px);
-            transition: transform 0.3s ease;
-            z-index: 1000;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
         }
-        
-        .notification.show {
-            transform: translateX(0);
+
+        .petri-place {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding: 5px 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
         }
-        
-        .notification.info {
-            background: #3498db;
-        }
-        
-        .notification.error {
+
+        .petri-tokens {
             background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            font-weight: bold;
         }
-        
-        @media (max-width: 768px) {
-            .main-content {
+
+        .emergency {
+            background: #e74c3c !important;
+            color: white;
+            margin-top: 20px;
+            padding: 15px;
+            text-align: center;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .emergency:hover {
+            background: #c0392b !important;
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 1200px) {
+            .container {
                 grid-template-columns: 1fr;
                 gap: 20px;
-                padding: 20px;
             }
             
-            .header h1 {
-                font-size: 2rem;
-            }
-            
-            .call-buttons {
-                grid-template-columns: repeat(3, 1fr);
+            .elevator-shaft {
+                height: 400px;
             }
         }
     </style>
 </head>
 <body>
+    <h1>🏢 Système de Gestion d'Ascenseur</h1>
+    
     <div class="container">
-        <div class="header">
-            <h1>🏢 Ascenseur Intelligent </h1>
-            <p>Simulation d'un réseau de Petri pour système d'ascenseur </p>
-        </div>
-        
-        <div class="main-content">
-            <div class="control-panel">
-                <h2>🎮 Contrôles</h2>
-                
-                <div class="button-group">
-                    <h3>Mouvements</h3>
-                    <button class="btn-primary" onclick="fireTransition('T1')" id="btn-up">
-                        ⬆️ Monter
-                    </button>
-                    <button class="btn-primary" onclick="fireTransition('T2')" id="btn-down">
-                        ⬇️ Descendre
-                    </button>
-                    <button class="btn-success" onclick="fireTransition('T3')" id="btn-arrive">
-                        ✅ Arriver
-                    </button>
-                </div>
-                
-                <div class="button-group">
-                    <h3>Appels d'étage</h3>
-                    <div class="call-buttons" id="call-buttons">
-                        <!-- Boutons générés dynamiquement -->
-                    </div>
-                </div>
-                
-                <div class="button-group">
-                    <h3>Portes</h3>
-                    <button class="btn-secondary" onclick="fireTransition('T5')" id="btn-open">
-                        🚪 Ouvrir portes
-                    </button>
-                    <button class="btn-secondary" onclick="fireTransition('T6')" id="btn-close">
-                        🔒 Fermer portes
-                    </button>
-                </div>
-                
-                <div class="button-group">
-                    <h3>Système</h3>
-                    <button class="btn-success" onclick="autoProcessCalls()" id="btn-auto">
-                        🤖 Traitement Auto
-                    </button>
-                    <button class="btn-danger" onclick="resetSystem()">
-                        🔄 Réinitialiser
-                    </button>
-                </div>
+        <!-- Panneau de contrôle externe -->
+        <div class="panel">
+            <h2>🔘 Appels d'Étage</h2>
+            <div id="external-calls">
+                <!-- Généré par JavaScript -->
             </div>
             
-            <div class="elevator-display">
-                <h2>🏢 Visualisation</h2>
-                
-                <div class="elevator-visual" id="elevator-visual">
-                    <!-- Étages générés dynamiquement -->
-                    <div class="elevator-car" id="elevator-car">
-                        🏃‍♂️
-                    </div>
-                </div>
-                
-                <div class="status-info">
-                    <h3>📊 État du système</h3>
-                    <div class="status-grid">
-                        <div class="status-item">
-                            <strong>Étage actuel:</strong>
-                            <span id="current-floor">RDC</span>
-                        </div>
-                        <div class="status-item">
-                            <strong>État:</strong>
-                            <span id="elevator-state">RDC</span>
-                        </div>
-                        <div class="status-item">
-                            <strong>Portes:</strong>
-                            <span id="doors-status">Fermées</span>
-                        </div>
-                        <div class="status-item">
-                            <strong>File d'attente:</strong>
-                            <span id="call-queue">Vide</span>
-                        </div>
-                    </div>
+            <div class="petri-net">
+                <h3>🔄 Réseau de Petri</h3>
+                <div id="petri-display">
+                    <!-- Généré par JavaScript -->
                 </div>
             </div>
+        </div>
+
+        <!-- Puits d'ascenseur -->
+        <div class="panel">
+            <div class="elevator-shaft" id="elevator-shaft">
+                <div class="elevator-car" id="elevator-car">
+                    <span id="elevator-content">🏢 Étage 1</span>
+                </div>
+                <!-- Étages générés par JavaScript -->
+            </div>
+        </div>
+
+        <!-- Panneau de contrôle interne -->
+        <div class="panel">
+            <h2>📊 Statut de l'Ascenseur</h2>
+            <div class="status-display" id="status-display">
+                <!-- Généré par JavaScript -->
+            </div>
+
+            <h2>🎯 Sélection d'Étage</h2>
+            <div class="floor-buttons-grid" id="floor-buttons">
+                <!-- Généré par JavaScript -->
+            </div>
+
+            <h2>👥 Passagers</h2>
+            <div class="passenger-controls">
+                <button class="btn btn-passenger" onclick="updatePassengers(-1)">-</button>
+                <div class="passenger-count" id="passenger-count">0</div>
+                <button class="btn btn-passenger" onclick="updatePassengers(1)">+</button>
+            </div>
+
+            <button class="emergency" onclick="emergency()">🚨 ARRÊT D'URGENCE</button>
         </div>
     </div>
-    
-    <div class="notification" id="notification"></div>
-    
+
     <script>
-        // Variables globales
-        let currentState = null;
-        const MAX_FLOORS = 10;
+        let elevatorData = {};
         
-        // Initialisation
-        document.addEventListener('DOMContentLoaded', function() {
-            initializeUI();
-            refreshState();
-            setInterval(refreshState, 2000); // Mise à jour automatique
-        });
-        
-        // Initialise l'interface utilisateur
-        function initializeUI() {
-            createFloorButtons();
-            createElevatorVisual();
-        }
-        
-        // Crée les boutons d'appel d'étage
-        function createFloorButtons() {
-            const container = document.getElementById('call-buttons');
-            container.innerHTML = '';
-            
-            for (let i = 0; i <= MAX_FLOORS; i++) {
-                const button = document.createElement('button');
-                button.className = 'btn-warning floor-button';
-                button.onclick = () => callElevator(i);
-                button.textContent = i === 0 ? 'RDC' : `${i}${i === 1 ? 'er' : 'e'}`;
-                container.appendChild(button);
-            }
-        }
-        
-        // Crée la visualisation de l'ascenseur
-        function createElevatorVisual() {
-            const container = document.getElementById('elevator-visual');
-            const elevatorCar = container.querySelector('.elevator-car');
-            container.innerHTML = '';
-            
-            // Crée les étages de haut en bas
-            for (let i = MAX_FLOORS; i >= 0; i--) {
-                const floor = document.createElement('div');
-                floor.className = 'floor';
-                floor.innerHTML = `
-                    <span>${i === 0 ? 'RDC' : `${i}${i === 1 ? 'er' : 'e'} étage`}</span>
-                    <span id="floor-${i}-indicator">○</span>
-                `;
-                container.appendChild(floor);
-            }
-            
-            // Remet l'ascenseur
-            container.appendChild(elevatorCar);
-        }
-        
-        // Actualise l'état du système
-        function refreshState() {
-            fetch('/state')
-                .then(res => {
-                    if (!res.ok) throw new Error('Erreur réseau');
-                    return res.json();
-                })
-                .then(data => {
-                    currentState = data;
-                    updateUI(data);
-                })
-                .catch(err => {
-                    console.error('Erreur:', err);
-                    showNotification('Erreur de connexion', 'error');
-                });
-        }
-        
-        // Met à jour l'interface utilisateur
-        function updateUI(state) {
-            // Met à jour la position de l'ascenseur
+        // Initialiser l'interface
+        function initializeInterface() {
+            // Générer les étages dans le puits
+            const shaft = document.getElementById('elevator-shaft');
             const elevatorCar = document.getElementById('elevator-car');
-            const currentFloor = state.current_floor;
             
-            // Calcule la position de l'ascenseur (de bas en haut)
-            const floorHeight = 35; // hauteur de chaque étage en pixels
-            const bottomPosition = 5 + (currentFloor * floorHeight);
-            elevatorCar.style.bottom = `${bottomPosition}px`;
-            
-            if (state.is_moving) {
-                elevatorCar.classList.add('moving');
-                elevatorCar.textContent = state.elevator_state.includes('Montée') ? '⬆️' : '⬇️';
-            } else {
-                elevatorCar.classList.remove('moving');
-                elevatorCar.textContent = state.doors_open ? '🚪' : '🏃‍♂️';
+            for (let floor = 10; floor >= 1; floor--) {
+                const floorDiv = document.createElement('div');
+                floorDiv.className = 'floor';
+                floorDiv.innerHTML = `
+                    <span class="floor-number">Étage ${floor}</span>
+                `;
+                shaft.appendChild(floorDiv);
             }
-            
-            // Met à jour les indicateurs d'étage
-            for (let i = 0; i <= MAX_FLOORS; i++) {
-                const indicator = document.getElementById(`floor-${i}-indicator`);
-                if (indicator) {
-                    indicator.textContent = (i === currentFloor && !state.is_moving) ? '●' : '○';
-                    indicator.style.color = (i === currentFloor && !state.is_moving) ? '#f1c40f' : '#95a5a6';
-                }
+
+            // Générer les boutons d'appel externe
+            const externalCalls = document.getElementById('external-calls');
+            for (let floor = 10; floor >= 1; floor--) {
+                const floorControls = document.createElement('div');
+                floorControls.className = 'floor-controls';
+                floorControls.innerHTML = `
+                    <span style="width: 80px; display: inline-block;">Étage ${floor}:</span>
+                    ${floor < 10 ? `<button class="btn btn-up" onclick="callElevator(${floor}, 'up')">↑</button>` : ''}
+                    ${floor > 1 ? `<button class="btn btn-down" onclick="callElevator(${floor}, 'down')">↓</button>` : ''}
+                `;
+                externalCalls.appendChild(floorControls);
             }
-            
-            // Met à jour les informations de statut
-            document.getElementById('current-floor').textContent = 
-                currentFloor === 0 ? 'RDC' : `${currentFloor}${currentFloor === 1 ? 'er' : 'e'} étage`;
-            document.getElementById('elevator-state').textContent = state.elevator_state;
-            document.getElementById('doors-status').textContent = state.doors_open ? 'Ouvertes' : 'Fermées';
-            document.getElementById('call-queue').textContent = 
-                state.call_queue.length > 0 ? state.call_queue.map(f => f === 0 ? 'RDC' : `${f}${f === 1 ? 'er' : 'e'}`).join(', ') : 'Vide';
-            
-            // Met à jour l'état des boutons
-            updateButtonStates(state);
+
+            // Générer les boutons d'étage internes
+            const floorButtons = document.getElementById('floor-buttons');
+            for (let floor = 1; floor <= 10; floor++) {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-floor';
+                btn.textContent = floor;
+                btn.onclick = () => requestFloor(floor);
+                floorButtons.appendChild(btn);
+            }
         }
-        
-        // Met à jour l'état des boutons selon les transitions possibles
-        function updateButtonStates(state) {
-            const enabledTransitions = state.enabled_transitions || [];
+
+        // Mettre à jour la position de l'ascenseur
+        function updateElevatorPosition() {
+            const car = document.getElementById('elevator-car');
+            const currentFloor = elevatorData.current_floor || 1;
             
-            document.getElementById('btn-up').disabled = !enabledTransitions.includes('T1');
-            document.getElementById('btn-down').disabled = !enabledTransitions.includes('T2');
-            document.getElementById('btn-arrive').disabled = !enabledTransitions.includes('T3');
-            document.getElementById('btn-open').disabled = !enabledTransitions.includes('T5');
-            document.getElementById('btn-close').disabled = !enabledTransitions.includes('T6');
+            // Calculer la position (étage 1 = bas, étage 10 = haut)
+            const floorHeight = 55; // hauteur d'un étage + marge
+            const position = (10 - currentFloor) * floorHeight + 10;
+            
+            car.style.top = position + 'px';
+            
+            // Mettre à jour le contenu de l'ascenseur
+            const content = document.getElementById('elevator-content');
+            content.textContent = `🏢 Étage ${currentFloor}`;
+            
+            // Mettre à jour les classes CSS selon l'état
+            car.className = 'elevator-car';
+            if (elevatorData.state === 'moving_up' || elevatorData.state === 'moving_down') {
+                car.classList.add('moving');
+            }
+            if (elevatorData.doors_open) {
+                car.classList.add('doors-open');
+            }
         }
-        
-        // Déclenche une transition
-        function fireTransition(transition) {
-            const button = event.target;
-            button.disabled = true;
+
+        // Mettre à jour l'affichage du statut
+        function updateStatusDisplay() {
+            const display = document.getElementById('status-display');
+            const stateNames = {
+                'idle': '⏸️ Au repos',
+                'moving_up': '⬆️ Monte',
+                'moving_down': '⬇️ Descend',
+                'doors_opening': '🚪 Portes s\'ouvrent',
+                'doors_closing': '🚪 Portes se ferment',
+                'doors_open': '🚪 Portes ouvertes'
+            };
             
-            fetch('/transition', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({transition: transition})
-            })
-            .then(res => {
-                if (!res.ok) throw new Error('Erreur réseau');
-                return res.json();
-            })
-            .then(data => {
-                if (data.success) {
-                    showNotification(data.message, 'success');
-                    currentState = data.state;
-                    updateUI(data.state);
-                } else {
-                    showNotification(data.message, 'error');
-                }
-            })
-            .catch(err => {
-                console.error('Erreur:', err);
-                showNotification('Erreur lors de l\'exécution', 'error');
-            })
-            .finally(() => {
-                setTimeout(() => {
-                    button.disabled = false;
-                    refreshState(); // Actualise l'état après un délai
-                }, 500);
+            display.innerHTML = `
+                <div class="status-item">
+                    <span>État:</span>
+                    <span>${stateNames[elevatorData.state] || elevatorData.state}</span>
+                </div>
+                <div class="status-item">
+                    <span>Étage actuel:</span>
+                    <span>${elevatorData.current_floor || 1}</span>
+                </div>
+                <div class="status-item">
+                    <span>Direction:</span>
+                    <span>${elevatorData.direction === 1 ? '⬆️' : elevatorData.direction === -1 ? '⬇️' : '⏸️'}</span>
+                </div>
+                <div class="status-item">
+                    <span>Passagers:</span>
+                    <span>${elevatorData.passengers || 0}/10</span>
+                </div>
+                <div class="status-item">
+                    <span>Étages cibles:</span>
+                    <span>${(elevatorData.target_floors || []).join(', ') || 'Aucun'}</span>
+                </div>
+            `;
+        }
+
+        // Mettre à jour l'affichage des boutons actifs
+        function updateActiveButtons() {
+            // Réinitialiser tous les boutons
+            document.querySelectorAll('.btn').forEach(btn => btn.classList.remove('active'));
+            
+            // Activer les boutons selon les demandes
+            const upRequests = elevatorData.up_requests || [];
+            const downRequests = elevatorData.down_requests || [];
+            const floorRequests = elevatorData.floor_requests || [];
+            
+            // Boutons externes
+            upRequests.forEach(floor => {
+                const upBtn = document.querySelector(`button[onclick="callElevator(${floor}, 'up')"]`);
+                if (upBtn) upBtn.classList.add('active');
+            });
+            
+            downRequests.forEach(floor => {
+                const downBtn = document.querySelector(`button[onclick="callElevator(${floor}, 'down')"]`);
+                if (downBtn) downBtn.classList.add('active');
+            });
+            
+            // Boutons internes
+            floorRequests.forEach(floor => {
+                const floorBtn = document.querySelector(`button[onclick*="requestFloor(${floor})"]`);
+                if (floorBtn) floorBtn.classList.add('active');
             });
         }
-        
-        // Appelle l'ascenseur à un étage
-        function callElevator(floor) {
-            fetch('/call', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({floor: floor})
-            })
-            .then(res => {
-                if (!res.ok) throw new Error('Erreur réseau');
-                return res.json();
-            })
-            .then(data => {
-                if (data.success) {
-                    showNotification(data.message, 'success');
-                    currentState = data.state;
-                    updateUI(data.state);
-                } else {
-                    showNotification(data.message, 'error');
-                }
-            })
-            .catch(err => {
-                console.error('Erreur:', err);
-                showNotification('Erreur lors de l\'appel', 'error');
-            });
-        }
-        
-        // Traitement automatique des appels
-        function autoProcessCalls() {
-            const button = document.getElementById('btn-auto');
-            button.disabled = true;
+
+        // Mettre à jour l'affichage du réseau de Petri
+        function updatePetriDisplay() {
+            const display = document.getElementById('petri-display');
+            const places = elevatorData.petri_places || {};
             
-            fetch('/auto_process', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'}
-            })
-            .then(res => {
-                if (!res.ok) throw new Error('Erreur réseau');
-                return res.json();
-            })
-            .then(data => {
-                if (data.success) {
-                    showNotification(data.message, 'success');
-                    currentState = data.state;
-                    updateUI(data.state);
-                } else {
-                    showNotification(data.message, 'error');
-                }
-            })
-            .catch(err => {
-                console.error('Erreur:', err);
-                showNotification('Erreur lors du traitement automatique', 'error');
-            })
-            .finally(() => {
-                setTimeout(() => {
-                    button.disabled = false;
-                    refreshState();
-                }, 1000);
+            const placeNames = {
+                'idle': '⏸️ Au repos',
+                'moving': '🏃 En mouvement',
+                'doors_operation': '🚪 Opération portes',
+                'occupied': '👥 Occupé'
+            };
+            
+            display.innerHTML = '';
+            Object.entries(places).forEach(([place, tokens]) => {
+                const placeDiv = document.createElement('div');
+                placeDiv.className = 'petri-place';
+                placeDiv.innerHTML = `
+                    <span>${placeNames[place] || place}</span>
+                    <span class="petri-tokens">${tokens}</span>
+                `;
+                display.appendChild(placeDiv);
             });
         }
-        
-        // Remet le système à zéro
-        function resetSystem() {
-            if (!confirm('Voulez-vous vraiment réinitialiser le système ?')) {
-                return;
+
+        // Mettre à jour le compteur de passagers
+        function updatePassengerDisplay() {
+            document.getElementById('passenger-count').textContent = elevatorData.passengers || 0;
+        }
+
+        // Appeler l'ascenseur depuis un étage
+        async function callElevator(floor, direction) {
+            try {
+                const response = await fetch('/call', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        floor: floor,
+                        direction: direction
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    console.log(`Ascenseur appelé à l'étage ${floor} pour ${direction === 'up' ? 'monter' : 'descendre'}`);
+                } else {
+                    alert('Erreur: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Erreur lors de l\'appel:', error);
+                alert('Erreur de communication avec le serveur');
             }
-            
-            fetch('/reset', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'}
-            })
-            .then(res => {
-                if (!res.ok) throw new Error('Erreur réseau');
-                return res.json();
-            })
-            .then(data => {
-                if (data.success) {
-                    showNotification(data.message, 'success');
-                    currentState = data.state;
-                    updateUI(data.state);
+        }
+
+        // Demander un étage depuis l'intérieur
+        async function requestFloor(floor) {
+            try {
+                const response = await fetch('/floor_request', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        floor: floor
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    console.log(`Demande d'étage ${floor} ajoutée`);
                 } else {
-                    showNotification(data.message, 'error');
+                    alert('Erreur: ' + result.message);
                 }
-            })
-            .catch(err => {
-                console.error('Erreur:', err);
-                showNotification('Erreur lors de la réinitialisation', 'error');
-            });
-        }
-        
-        // Affiche une notification
-        function showNotification(message, type = 'success') {
-            const notification = document.getElementById('notification');
-            notification.textContent = message;
-            notification.className = `notification ${type}`;
-            notification.classList.add('show');
-            
-            setTimeout(() => {
-                notification.classList.remove('show');
-            }, 3000);
-        }
-        
-        // Gestion des raccourcis clavier
-        document.addEventListener('keydown', function(e) {
-            if (!currentState) return;
-            
-            const enabledTransitions = currentState.enabled_transitions || [];
-            
-            switch(e.key) {
-                case 'ArrowUp':
-                case 'u':
-                    if (enabledTransitions.includes('T1')) {
-                        fireTransition('T1');
-                    }
-                    break;
-                case 'ArrowDown':
-                case 'd':
-                    if (enabledTransitions.includes('T2')) {
-                        fireTransition('T2');
-                    }
-                    break;
-                case 'Enter':
-                case ' ':
-                    if (enabledTransitions.includes('T3')) {
-                        fireTransition('T3');
-                    }
-                    break;
-                case '0':
-                case '1':
-                case '2':
-                case '3':
-                case '4':
-                case '5':
-                case '6':
-                case '7':
-                case '8':
-                case '9':
-                    const floor = parseInt(e.key);
-                    if (floor <= MAX_FLOORS) {
-                        callElevator(floor);
-                    }
-                    break;
-                case 'o':
-                    if (enabledTransitions.includes('T5')) {
-                        fireTransition('T5');
-                    }
-                    break;
-                case 'c':
-                    if (enabledTransitions.includes('T6')) {
-                        fireTransition('T6');
-                    }
-                    break;
-                case 'a':
-                    autoProcessCalls();
-                    break;
-                case 'r':
-                    resetSystem();
-                    break;
+            } catch (error) {
+                console.error('Erreur lors de la demande:', error);
+                alert('Erreur de communication avec le serveur');
             }
-        });
-        
-        // Affiche les raccourcis clavier au chargement
-        window.addEventListener('load', function() {
-            setTimeout(() => {
-                showNotification('💡 Raccourcis: ↑/↓ ou u/d (mouvement), 0-9 (appels), o/c (portes), a (auto), r (reset)', 'info');
+        }
+
+        // Mettre à jour le nombre de passagers
+        async function updatePassengers(change) {
+            try {
+                const response = await fetch('/passengers', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        change: change
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    console.log(`Nombre de passagers: ${result.passengers}`);
+                } else {
+                    alert('Erreur: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Erreur lors de la mise à jour des passagers:', error);
+                alert('Erreur de communication avec le serveur');
+            }
+        }
+
+        // Fonction d'arrêt d'urgence
+        function emergency() {
+            if (confirm('⚠️ Êtes-vous sûr de vouloir déclencher l\'arrêt d\'urgence?')) {
+                alert('🚨 ARRÊT D\'URGENCE ACTIVÉ!\n\nL\'ascenseur s\'arrêtera au prochain étage.');
+                // Ici, on pourrait implémenter la logique d'arrêt d'urgence
+                // Pour cette démo, on affiche juste une alerte
+            }
+        }
+
+        // Récupérer le statut de l'ascenseur
+        async function fetchStatus() {
+            try {
+                const response = await fetch('/status');
+                const data = await response.json();
+                
+                // Mettre à jour les données globales
+                elevatorData = data;
+                
+                // Mettre à jour tous les affichages
+                updateElevatorPosition();
+                updateStatusDisplay();
+                updateActiveButtons();
+                updatePetriDisplay();
+                updatePassengerDisplay();
+                
+            } catch (error) {
+                console.error('Erreur lors de la récupération du statut:', error);
+            }
+        }
+
+        // Animation fluide de l'ascenseur
+        let lastFloor = 1;
+        function animateElevator() {
+            const currentFloor = elevatorData.current_floor || 1;
+            
+            if (currentFloor !== lastFloor) {
+                const car = document.getElementById('elevator-car');
+                car.style.transition = 'top 2s ease-in-out';
+                lastFloor = currentFloor;
+            }
+        }
+
+        // Initialiser l'application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeInterface();
+            
+            // Mettre à jour le statut immédiatement
+            fetchStatus();
+            
+            // Mettre à jour le statut toutes les secondes
+            setInterval(() => {
+                fetchStatus();
+                animateElevator();
             }, 1000);
         });
+
+        // Gestion des raccourcis clavier
+        document.addEventListener('keydown', function(event) {
+            // Touches numériques pour sélectionner un étage
+            if (event.key >= '1' && event.key <= '9') {
+                const floor = parseInt(event.key);
+                requestFloor(floor);
+                event.preventDefault();
+            } else if (event.key === '0') {
+                requestFloor(10);
+                event.preventDefault();
+            }
+            
+            // Touche Échap pour arrêt d'urgence
+            if (event.key === 'Escape') {
+                emergency();
+                event.preventDefault();
+            }
+            
+            // Flèches pour appeler l'ascenseur
+            if (event.key === 'ArrowUp' && event.ctrlKey) {
+                const floor = elevatorData.current_floor || 1;
+                if (floor < 10) callElevator(floor + 1, 'up');
+                event.preventDefault();
+            } else if (event.key === 'ArrowDown' && event.ctrlKey) {
+                const floor = elevatorData.current_floor || 1;
+                if (floor > 1) callElevator(floor - 1, 'down');
+                event.preventDefault();
+            }
+        });
+
+        // Afficher les raccourcis clavier au chargement
+        setTimeout(() => {
+            console.log(`
+🎮 RACCOURCIS CLAVIER:
+- Touches 1-9, 0 : Sélectionner un étage (1-10)
+- Ctrl + ↑ : Appeler l'ascenseur vers le haut
+- Ctrl + ↓ : Appeler l'ascenseur vers le bas
+- Échap : Arrêt d'urgence
+            `);
+        }, 2000);
     </script>
 </body>
 </html>
