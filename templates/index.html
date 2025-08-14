@@ -288,6 +288,150 @@
             transform: scale(1.05);
         }
 
+        /* Toast Notifications Styles */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 400px;
+        }
+
+        .toast {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 16px 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border-left: 4px solid #3498db;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(120%);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            animation: slideIn 0.4s ease forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast.hide {
+            animation: slideOut 0.4s ease forwards;
+        }
+
+        .toast-success {
+            border-left-color: #27ae60;
+            background: linear-gradient(135deg, rgba(39, 174, 96, 0.1), rgba(255, 255, 255, 0.95));
+        }
+
+        .toast-error {
+            border-left-color: #e74c3c;
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.1), rgba(255, 255, 255, 0.95));
+        }
+
+        .toast-warning {
+            border-left-color: #f39c12;
+            background: linear-gradient(135deg, rgba(243, 156, 18, 0.1), rgba(255, 255, 255, 0.95));
+        }
+
+        .toast-info {
+            border-left-color: #3498db;
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(255, 255, 255, 0.95));
+        }
+
+        .toast-icon {
+            font-size: 1.5em;
+            flex-shrink: 0;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: bold;
+            margin-bottom: 4px;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        .toast-message {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .toast-close:hover {
+            background: rgba(0, 0, 0, 0.1);
+            color: #333;
+        }
+
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: currentColor;
+            opacity: 0.3;
+            animation: progressBar 5s linear forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(120%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(120%);
+                opacity: 0;
+            }
+        }
+
+        @keyframes progressBar {
+            from {
+                width: 100%;
+            }
+            to {
+                width: 0%;
+            }
+        }
+
         @media (max-width: 1200px) {
             .container {
                 grid-template-columns: 1fr;
@@ -297,11 +441,35 @@
             .elevator-shaft {
                 height: 400px;
             }
+
+            .toast-container {
+                left: 20px;
+                right: 20px;
+                max-width: none;
+            }
+
+            .toast {
+                margin: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .toast {
+                padding: 12px 16px;
+                font-size: 0.9em;
+            }
+
+            .toast-icon {
+                font-size: 1.3em;
+            }
         }
     </style>
 </head>
 <body>
     <h1>🏢 Système de Gestion d'Ascenseur</h1>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
     
     <div class="container">
         <!-- Panneau de contrôle externe -->
@@ -354,9 +522,115 @@
 
     <script>
         let elevatorData = {};
-        
+        let toastCounter = 0;
+
+        // Système de notifications Toast
+        const ToastSystem = {
+            container: null,
+            
+            init() {
+                this.container = document.getElementById('toast-container');
+            },
+
+            show(message, type = 'info', title = null, duration = 5000) {
+                const toast = this.create(message, type, title, duration);
+                this.container.appendChild(toast);
+                
+                // Animation d'entrée
+                setTimeout(() => {
+                    toast.classList.add('show');
+                }, 10);
+
+                // Auto-suppression
+                if (duration > 0) {
+                    setTimeout(() => {
+                        this.remove(toast);
+                    }, duration);
+                }
+
+                return toast;
+            },
+
+            create(message, type, title, duration) {
+                const toast = document.createElement('div');
+                toast.className = `toast toast-${type}`;
+                toast.setAttribute('data-id', toastCounter++);
+
+                const icons = {
+                    success: '✅',
+                    error: '❌',
+                    warning: '⚠️',
+                    info: 'ℹ️'
+                };
+
+                const titles = {
+                    success: 'Succès',
+                    error: 'Erreur',
+                    warning: 'Attention',
+                    info: 'Information'
+                };
+
+                const toastTitle = title || titles[type] || 'Notification';
+
+                toast.innerHTML = `
+                    <div class="toast-icon">${icons[type] || icons.info}</div>
+                    <div class="toast-content">
+                        <div class="toast-title">${toastTitle}</div>
+                        <div class="toast-message">${message}</div>
+                    </div>
+                    <button class="toast-close" onclick="ToastSystem.remove(this.parentElement)">×</button>
+                    ${duration > 0 ? '<div class="toast-progress"></div>' : ''}
+                `;
+
+                return toast;
+            },
+
+            remove(toast) {
+                if (!toast || !toast.parentElement) return;
+                
+                toast.classList.add('hide');
+                setTimeout(() => {
+                    if (toast.parentElement) {
+                        toast.parentElement.removeChild(toast);
+                    }
+                }, 400);
+            },
+
+            success(message, title = null, duration = 5000) {
+                return this.show(message, 'success', title, duration);
+            },
+
+            error(message, title = null, duration = 7000) {
+                return this.show(message, 'error', title, duration);
+            },
+
+            warning(message, title = null, duration = 6000) {
+                return this.show(message, 'warning', title, duration);
+            },
+
+            info(message, title = null, duration = 5000) {
+                return this.show(message, 'info', title, duration);
+            },
+
+            clear() {
+                const toasts = this.container.querySelectorAll('.toast');
+                toasts.forEach(toast => this.remove(toast));
+            }
+        };
+
         // Initialiser l'interface
         function initializeInterface() {
+            // Initialiser le système de toast
+            ToastSystem.init();
+            
+            // Notification de bienvenue
+            setTimeout(() => {
+                ToastSystem.info(
+                    'Interface chargée avec succès. Utilisez les commandes pour contrôler l\'ascenseur.',
+                    'Système Prêt'
+                );
+            }, 1000);
+
             // Générer les étages dans le puits
             const shaft = document.getElementById('elevator-shaft');
             const elevatorCar = document.getElementById('elevator-car');
@@ -400,7 +674,7 @@
             const currentFloor = elevatorData.current_floor || 1;
             
             // Calculer la position (étage 1 = bas, étage 10 = haut)
-            const floorHeight = 55; // hauteur d'un étage + marge
+            const floorHeight = 55;
             const position = (10 - currentFloor) * floorHeight + 10;
             
             car.style.top = position + 'px';
@@ -457,15 +731,12 @@
 
         // Mettre à jour l'affichage des boutons actifs
         function updateActiveButtons() {
-            // Réinitialiser tous les boutons
             document.querySelectorAll('.btn').forEach(btn => btn.classList.remove('active'));
             
-            // Activer les boutons selon les demandes
             const upRequests = elevatorData.up_requests || [];
             const downRequests = elevatorData.down_requests || [];
             const floorRequests = elevatorData.floor_requests || [];
             
-            // Boutons externes
             upRequests.forEach(floor => {
                 const upBtn = document.querySelector(`button[onclick="callElevator(${floor}, 'up')"]`);
                 if (upBtn) upBtn.classList.add('active');
@@ -476,7 +747,6 @@
                 if (downBtn) downBtn.classList.add('active');
             });
             
-            // Boutons internes
             floorRequests.forEach(floor => {
                 const floorBtn = document.querySelector(`button[onclick*="requestFloor(${floor})"]`);
                 if (floorBtn) floorBtn.classList.add('active');
@@ -512,6 +782,63 @@
             document.getElementById('passenger-count').textContent = elevatorData.passengers || 0;
         }
 
+        // Variables pour tracker les états précédents
+        let previousState = {};
+
+        // Détecter les changements d'état et afficher les notifications
+        function detectStateChanges() {
+            const current = elevatorData;
+            
+            // Changement d'étage
+            if (previousState.current_floor && previousState.current_floor !== current.current_floor) {
+                ToastSystem.success(
+                    `Ascenseur arrivé à l'étage ${current.current_floor}`,
+                    'Arrivée'
+                );
+            }
+            
+            // Changement d'état
+            if (previousState.state && previousState.state !== current.state) {
+                const stateMessages = {
+                    'moving_up': 'Ascenseur en montée',
+                    'moving_down': 'Ascenseur en descente',
+                    'doors_opening': 'Ouverture des portes',
+                    'doors_closing': 'Fermeture des portes',
+                    'doors_open': 'Portes ouvertes',
+                    'idle': 'Ascenseur au repos'
+                };
+                
+                const message = stateMessages[current.state] || `État: ${current.state}`;
+                ToastSystem.info(message, 'Changement d\'État');
+            }
+            
+            // Changement du nombre de passagers
+            if (previousState.passengers !== undefined && previousState.passengers !== current.passengers) {
+                const diff = current.passengers - previousState.passengers;
+                if (diff > 0) {
+                    ToastSystem.success(
+                        `${diff} passager(s) entré(s). Total: ${current.passengers}`,
+                        'Passagers'
+                    );
+                } else if (diff < 0) {
+                    ToastSystem.info(
+                        `${Math.abs(diff)} passager(s) sorti(s). Total: ${current.passengers}`,
+                        'Passagers'
+                    );
+                }
+            }
+            
+            // Surcharge détectée
+            if (current.passengers > 10) {
+                ToastSystem.warning(
+                    'Capacité maximale dépassée! L\'ascenseur est surchargé.',
+                    'Surcharge'
+                );
+            }
+            
+            previousState = { ...current };
+        }
+
         // Appeler l'ascenseur depuis un étage
         async function callElevator(floor, direction) {
             try {
@@ -528,13 +855,19 @@
                 
                 const result = await response.json();
                 if (result.success) {
-                    console.log(`Ascenseur appelé à l'étage ${floor} pour ${direction === 'up' ? 'monter' : 'descendre'}`);
+                    ToastSystem.success(
+                        `Ascenseur appelé à l'étage ${floor} pour ${direction === 'up' ? 'monter' : 'descendre'}`,
+                        'Appel Enregistré'
+                    );
                 } else {
-                    alert('Erreur: ' + result.message);
+                    ToastSystem.error(result.message, 'Erreur d\'Appel');
                 }
             } catch (error) {
                 console.error('Erreur lors de l\'appel:', error);
-                alert('Erreur de communication avec le serveur');
+                ToastSystem.error(
+                    'Impossible de communiquer avec le serveur',
+                    'Erreur de Connexion'
+                );
             }
         }
 
@@ -553,13 +886,19 @@
                 
                 const result = await response.json();
                 if (result.success) {
-                    console.log(`Demande d'étage ${floor} ajoutée`);
+                    ToastSystem.success(
+                        `Demande d'étage ${floor} enregistrée`,
+                        'Destination Sélectionnée'
+                    );
                 } else {
-                    alert('Erreur: ' + result.message);
+                    ToastSystem.error(result.message, 'Erreur de Sélection');
                 }
             } catch (error) {
                 console.error('Erreur lors de la demande:', error);
-                alert('Erreur de communication avec le serveur');
+                ToastSystem.error(
+                    'Impossible de communiquer avec le serveur',
+                    'Erreur de Connexion'
+                );
             }
         }
 
@@ -578,22 +917,40 @@
                 
                 const result = await response.json();
                 if (result.success) {
-                    console.log(`Nombre de passagers: ${result.passengers}`);
+                    const action = change > 0 ? 'ajouté' : 'retiré';
+                    ToastSystem.success(
+                        `${Math.abs(change)} passager(s) ${action}. Total: ${result.passengers}`,
+                        'Passagers Mis à Jour'
+                    );
                 } else {
-                    alert('Erreur: ' + result.message);
+                    ToastSystem.error(result.message, 'Erreur Passagers');
                 }
             } catch (error) {
                 console.error('Erreur lors de la mise à jour des passagers:', error);
-                alert('Erreur de communication avec le serveur');
+                ToastSystem.error(
+                    'Impossible de mettre à jour le nombre de passagers',
+                    'Erreur de Connexion'
+                );
             }
         }
 
         // Fonction d'arrêt d'urgence
         function emergency() {
             if (confirm('⚠️ Êtes-vous sûr de vouloir déclencher l\'arrêt d\'urgence?')) {
-                alert('🚨 ARRÊT D\'URGENCE ACTIVÉ!\n\nL\'ascenseur s\'arrêtera au prochain étage.');
-                // Ici, on pourrait implémenter la logique d'arrêt d'urgence
-                // Pour cette démo, on affiche juste une alerte
+                ToastSystem.error(
+                    'L\'ascenseur s\'arrêtera au prochain étage pour des raisons de sécurité.',
+                    '🚨 ARRÊT D\'URGENCE ACTIVÉ',
+                    10000
+                );
+                
+                // Simulation de l'arrêt d'urgence
+                setTimeout(() => {
+                    ToastSystem.warning(
+                        'Contactez la maintenance pour remettre l\'ascenseur en service.',
+                        'Intervention Requise',
+                        0 // Toast persistant
+                    );
+                }, 3000);
             }
         }
 
@@ -604,7 +961,13 @@
                 const data = await response.json();
                 
                 // Mettre à jour les données globales
+                const wasFirstLoad = Object.keys(elevatorData).length === 0;
                 elevatorData = data;
+                
+                // Détecter les changements d'état (sauf au premier chargement)
+                if (!wasFirstLoad) {
+                    detectStateChanges();
+                }
                 
                 // Mettre à jour tous les affichages
                 updateElevatorPosition();
@@ -615,6 +978,12 @@
                 
             } catch (error) {
                 console.error('Erreur lors de la récupération du statut:', error);
+                if (document.querySelector('.toast-error') === null) {
+                    ToastSystem.error(
+                        'Connexion au serveur perdue. Tentative de reconnexion...',
+                        'Erreur de Connexion'
+                    );
+                }
             }
         }
 
@@ -630,9 +999,79 @@
             }
         }
 
+        // Gestion des raccourcis clavier avec notifications
+        function setupKeyboardShortcuts() {
+            document.addEventListener('keydown', function(event) {
+                // Touches numériques pour sélectionner un étage
+                if (event.key >= '1' && event.key <= '9') {
+                    const floor = parseInt(event.key);
+                    requestFloor(floor);
+                    event.preventDefault();
+                } else if (event.key === '0') {
+                    requestFloor(10);
+                    event.preventDefault();
+                }
+                
+                // Touche Échap pour arrêt d'urgence
+                if (event.key === 'Escape') {
+                    emergency();
+                    event.preventDefault();
+                }
+                
+                // Flèches pour appeler l'ascenseur
+                if (event.key === 'ArrowUp' && event.ctrlKey) {
+                    const floor = elevatorData.current_floor || 1;
+                    if (floor < 10) callElevator(floor + 1, 'up');
+                    event.preventDefault();
+                } else if (event.key === 'ArrowDown' && event.ctrlKey) {
+                    const floor = elevatorData.current_floor || 1;
+                    if (floor > 1) callElevator(floor - 1, 'down');
+                    event.preventDefault();
+                }
+
+                // Raccourcis pour les passagers
+                if (event.key === '+' && event.ctrlKey) {
+                    updatePassengers(1);
+                    event.preventDefault();
+                } else if (event.key === '-' && event.ctrlKey) {
+                    updatePassengers(-1);
+                    event.preventDefault();
+                }
+
+                // Aide (touche H)
+                if (event.key === 'h' || event.key === 'H') {
+                    showKeyboardHelp();
+                    event.preventDefault();
+                }
+
+                // Effacer les notifications (touche C)
+                if (event.key === 'c' && event.ctrlKey) {
+                    ToastSystem.clear();
+                    ToastSystem.info('Toutes les notifications ont été effacées', 'Nettoyage');
+                    event.preventDefault();
+                }
+            });
+        }
+
+        // Afficher l'aide des raccourcis clavier
+        function showKeyboardHelp() {
+            const helpMessage = `
+                <strong>Raccourcis disponibles :</strong><br>
+                • <strong>1-9, 0</strong> : Sélectionner étage (1-10)<br>
+                • <strong>Ctrl + ↑/↓</strong> : Appeler ascenseur<br>
+                • <strong>Ctrl + +/-</strong> : Ajouter/retirer passagers<br>
+                • <strong>Échap</strong> : Arrêt d'urgence<br>
+                • <strong>H</strong> : Afficher cette aide<br>
+                • <strong>Ctrl + C</strong> : Effacer notifications
+            `;
+            
+            ToastSystem.info(helpMessage, '⌨️ Raccourcis Clavier', 10000);
+        }
+
         // Initialiser l'application
         document.addEventListener('DOMContentLoaded', function() {
             initializeInterface();
+            setupKeyboardShortcuts();
             
             // Mettre à jour le statut immédiatement
             fetchStatus();
@@ -642,47 +1081,121 @@
                 fetchStatus();
                 animateElevator();
             }, 1000);
+
+            // Afficher les raccourcis clavier après un délai
+            setTimeout(() => {
+                ToastSystem.info(
+                    'Appuyez sur "H" pour voir les raccourcis clavier disponibles',
+                    '💡 Astuce',
+                    8000
+                );
+            }, 3000);
+
+            // Notification de statut de connexion
+            let connectionLost = false;
+            const originalFetch = fetchStatus;
+            
+            setInterval(() => {
+                fetch('/status')
+                    .then(() => {
+                        if (connectionLost) {
+                            ToastSystem.success(
+                                'Connexion au serveur rétablie',
+                                'Connexion Restaurée'
+                            );
+                            connectionLost = false;
+                        }
+                    })
+                    .catch(() => {
+                        if (!connectionLost) {
+                            ToastSystem.error(
+                                'Connexion au serveur perdue',
+                                'Problème de Connexion'
+                            );
+                            connectionLost = true;
+                        }
+                    });
+            }, 5000);
         });
 
-        // Gestion des raccourcis clavier
-        document.addEventListener('keydown', function(event) {
-            // Touches numériques pour sélectionner un étage
-            if (event.key >= '1' && event.key <= '9') {
-                const floor = parseInt(event.key);
-                requestFloor(floor);
-                event.preventDefault();
-            } else if (event.key === '0') {
-                requestFloor(10);
-                event.preventDefault();
+        // Gestion des notifications selon l'état de l'ascenseur
+        function handleSpecialStates() {
+            // Notification pour surcharge
+            if (elevatorData.passengers > 10) {
+                if (!document.querySelector('.toast-warning')) {
+                    ToastSystem.warning(
+                        'L\'ascenseur est surchargé. Réduisez le nombre de passagers.',
+                        '⚠️ Surcharge Détectée',
+                        0 // Toast persistant
+                    );
+                }
             }
-            
-            // Touche Échap pour arrêt d'urgence
-            if (event.key === 'Escape') {
-                emergency();
-                event.preventDefault();
-            }
-            
-            // Flèches pour appeler l'ascenseur
-            if (event.key === 'ArrowUp' && event.ctrlKey) {
-                const floor = elevatorData.current_floor || 1;
-                if (floor < 10) callElevator(floor + 1, 'up');
-                event.preventDefault();
-            } else if (event.key === 'ArrowDown' && event.ctrlKey) {
-                const floor = elevatorData.current_floor || 1;
-                if (floor > 1) callElevator(floor - 1, 'down');
-                event.preventDefault();
-            }
-        });
 
-        // Afficher les raccourcis clavier au chargement
+            // Notification pour maintenance (si disponible)
+            if (elevatorData.state === 'maintenance') {
+                ToastSystem.error(
+                    'L\'ascenseur est en maintenance. Service temporairement indisponible.',
+                    '🔧 Maintenance en Cours',
+                    0
+                );
+            }
+
+            // Notification pour file d'attente importante
+            if (elevatorData.target_floors && elevatorData.target_floors.length > 5) {
+                ToastSystem.info(
+                    `${elevatorData.target_floors.length} demandes en attente. Temps d'attente prolongé.`,
+                    'File d\'Attente',
+                    6000
+                );
+            }
+        }
+
+        // Ajouter la gestion des états spéciaux au cycle de mise à jour
+        const originalDetectStateChanges = detectStateChanges;
+        detectStateChanges = function() {
+            originalDetectStateChanges();
+            handleSpecialStates();
+        };
+
+        // Fonctions utilitaires pour les développeurs
+        window.ElevatorToast = {
+            success: (msg, title) => ToastSystem.success(msg, title),
+            error: (msg, title) => ToastSystem.error(msg, title),
+            warning: (msg, title) => ToastSystem.warning(msg, title),
+            info: (msg, title) => ToastSystem.info(msg, title),
+            clear: () => ToastSystem.clear(),
+            showHelp: () => showKeyboardHelp()
+        };
+
+        // Console welcome message avec style
         setTimeout(() => {
             console.log(`
-🎮 RACCOURCIS CLAVIER:
-- Touches 1-9, 0 : Sélectionner un étage (1-10)
-- Ctrl + ↑ : Appeler l'ascenseur vers le haut
-- Ctrl + ↓ : Appeler l'ascenseur vers le bas
-- Échap : Arrêt d'urgence
-            `);
+%c🏢 Système de Gestion d'Ascenseur
+%c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+%c🎮 RACCOURCIS CLAVIER:
+%c• Touches 1-9, 0 : Sélectionner un étage (1-10)
+• Ctrl + ↑ : Appeler l'ascenseur vers le haut
+• Ctrl + ↓ : Appeler l'ascenseur vers le bas
+• Ctrl + + : Ajouter un passager
+• Ctrl + - : Retirer un passager
+• H : Afficher l'aide
+• Échap : Arrêt d'urgence
+• Ctrl + C : Effacer les notifications
+
+%c💡 CONSOLE API:
+%cUtilisez ElevatorToast.success/error/warning/info pour tester les notifications
+
+%c🔧 Système de notifications Toast intégré avec succès!
+            `,
+            'color: #3498db; font-size: 16px; font-weight: bold;',
+            'color: #95a5a6;',
+            'color: #f39c12; font-weight: bold;',
+            'color: #ecf0f1;',
+            'color: #e74c3c; font-weight: bold;',
+            'color: #ecf0f1;',
+            'color: #27ae60; font-weight: bold;'
+            );
         }, 2000);
     </script>
 </body>
